@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Датчики LEGO EV3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Rubik:wght@400;500;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+/* VOICE: весело-навчальний, як урок робототехніки для школярів
+   IDEA: інструкція LEGO — жовта коробка, деталі, крок за кроком
+   PICTURE: живий блок EV3 з кабелями до датчиків; анімовані моделі-роботи для кожного датчика
+   COLOUR and TYPE: LEGO-жовтий #ffcf00, темно-сірий блок, червоний акцент; Unbounded + Rubik, LCD — Press Start 2P
+   LAYOUT: жовтий банер, панель розділів, картки датчиків (анімація + факти + приклади), підключення, симулятор, вправи */
+:root{color-scheme:light dark;--bg:light-dark(#fffdf6,#14161b);--ink:light-dark(#17191e,#f2f0ea);--mut:light-dark(#585d68,#a9adb7);--card:light-dark(#fff,#1d2027);--line:light-dark(#e7e1cf,#2d313b);--soft:light-dark(#fff5cc,#2a2717);--y:#ffcf00;--r:#d8101b;--g:#1f9d55;--b:#1e6fd9;--dk:#262930;--lg:light-dark(#cfd3da,#454b57)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,Rubik,sans-serif;line-height:1.1;text-wrap:balance;margin:0 0 .5em}
+h2{font-size:clamp(26px,3.6vw,40px)}h3{font-size:20px}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.lead{color:var(--mut);max-width:68ch;margin:0 0 28px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px;scroll-behavior:smooth}
+button{font:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--y);color:#17191e}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(34px,5vw,58px);font-weight:800;margin-bottom:.35em}
+.hero p{font-size:18px;max-width:46ch;margin:0 0 22px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips span{background:#17191e;color:var(--y);border-radius:999px;padding:6px 14px;font-weight:500;font-size:14px}
+.hero svg{width:100%;height:auto;display:block}
+.led{animation:led 1.6s infinite}@keyframes led{50%{fill:#ffb000}}
+.pulse{stroke-dasharray:6 10;animation:dash 1.2s linear infinite}@keyframes dash{to{stroke-dashoffset:-32}}
+@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}}
+</style>
+<header class="band hero">
+ <div class="wrap">
+  <div>
+   <h1>Датчики LEGO Mindstorms EV3</h1>
+   <p>Органи чуття робота: як він «відчуває» дотик, бачить колір, вимірює відстань, кут повороту та ловить сигнал пульта. Дивись анімації, підключай, програмуй і перевір себе.</p>
+   <div class="chips"><span>5 датчиків</span><span>15 прикладів із життя</span><span>Симулятор</span><span>Вправи</span></div>
+  </div>
+  <svg viewBox="0 0 520 360" role="img" aria-label="Блок EV3 з підключеними датчиками">
+   <defs><linearGradient id="hb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f5f7"/><stop offset="1" stop-color="#c9cdd4"/></linearGradient></defs>
+   <ellipse cx="260" cy="338" rx="220" ry="14" fill="#000" opacity=".12"/>
+   <!-- кабелі -->
+   <g fill="none" stroke="#2b2e35" stroke-width="7" stroke-linecap="round">
+    <path d="M200 300 C200 330 90 320 70 280"/><path d="M240 300 C240 340 170 345 150 320"/>
+    <path d="M280 300 C280 340 350 345 370 320"/><path d="M320 300 C320 330 430 320 450 280"/>
+   </g>
+   <g fill="none" stroke="#ffcf00" stroke-width="3" class="pulse">
+    <path d="M200 300 C200 330 90 320 70 280"/><path d="M240 300 C240 340 170 345 150 320"/>
+    <path d="M280 300 C280 340 350 345 370 320"/><path d="M320 300 C320 330 430 320 450 280"/>
+   </g>
+   <!-- блок -->
+   <rect x="160" y="28" width="200" height="275" rx="22" fill="url(#hb)" stroke="#2b2e35" stroke-width="4"/>
+   <rect x="160" y="210" width="200" height="93" rx="22" fill="#3b3f48"/>
+   <rect x="186" y="52" width="148" height="100" rx="6" fill="#2b2e35"/>
+   <rect x="194" y="60" width="132" height="84" rx="3" fill="#b9c7a7"/>
+   <text x="260" y="95" font-family="'Press Start 2P',monospace" font-size="10" text-anchor="middle" fill="#2b2e35">EV3</text>
+   <text x="260" y="118" font-family="'Press Start 2P',monospace" font-size="7" text-anchor="middle" fill="#2b2e35">1 2 3 4</text>
+   <rect x="222" y="168" width="76" height="30" rx="8" fill="#2b2e35"/><rect class="led" x="234" y="175" width="52" height="16" rx="5" fill="#2ecc71"/>
+   <g fill="#c8ccd3" stroke="#2b2e35" stroke-width="2"><rect x="190" y="290" width="20" height="14" rx="2"/><rect x="230" y="290" width="20" height="14" rx="2"/><rect x="270" y="290" width="20" height="14" rx="2"/><rect x="310" y="290" width="20" height="14" rx="2"/></g>
+   <!-- датчики -->
+   <g><rect x="30" y="236" width="80" height="50" rx="10" fill="#f4f5f7" stroke="#2b2e35" stroke-width="3"/><rect x="92" y="248" width="26" height="26" rx="5" fill="#d8101b"/><text x="62" y="300" font-size="12" text-anchor="middle" fill="#17191e" font-family="Rubik">дотик</text></g>
+   <g><rect x="110" y="300" width="80" height="44" rx="10" fill="#f4f5f7" stroke="#2b2e35" stroke-width="3"/><circle cx="150" cy="322" r="11" fill="#2b2e35"/><circle cx="150" cy="322" r="5" fill="#ff3b3b" class="led"/></g>
+   <g><rect x="330" y="300" width="80" height="44" rx="10" fill="#f4f5f7" stroke="#2b2e35" stroke-width="3"/><rect x="340" y="312" width="60" height="20" rx="6" fill="#2b2e35"/></g>
+   <g><rect x="405" y="226" width="100" height="56" rx="14" fill="#f4f5f7" stroke="#2b2e35" stroke-width="3"/><circle cx="433" cy="254" r="17" fill="#2b2e35"/><circle cx="477" cy="254" r="17" fill="#2b2e35"/><circle cx="433" cy="254" r="7" fill="#5b6270"/><circle cx="477" cy="254" r="7" fill="#5b6270"/></g>
+   <text x="455" y="300" font-size="12" text-anchor="middle" fill="#17191e" font-family="Rubik">відстань</text>
+  </svg>
+ </div>
+</header>
+
+<style>
+.nav{position:sticky;top:0;z-index:5;background:var(--dk);display:flex;gap:6px;padding:8px max(5vw,16px);overflow-x:auto}
+.nav a{flex:none;color:#fff;text-decoration:none;padding:8px 14px;border-radius:8px;font-weight:500;font-size:15px}
+.nav a:hover{background:#3b3f48;color:var(--y)}
+@media(max-width:900px){.nav{position:static}}
+</style>
+<nav class="nav" aria-label="Розділи">
+ <a href="#sensors">Датчики</a><a href="#connect">Підключення</a><a href="#task">Завдання</a><a href="#practice">Вправи</a>
+</nav>
+
+<style>
+.sensor{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);background:var(--card);border:2px solid var(--line);border-radius:22px;padding:clamp(16px,2.5vw,30px);margin-bottom:26px}
+.sensor:nth-of-type(even) .scene{order:2}
+.scene{background:var(--soft);border-radius:16px;overflow:hidden;align-self:start}
+.scene svg{display:block;width:100%;height:auto}
+.scene figcaption{padding:10px 14px;font-size:14px;color:var(--mut)}
+.tag{display:inline-block;background:var(--dk);color:var(--y);font-size:13px;border-radius:6px;padding:2px 8px;margin-bottom:8px}
+.facts{margin:0 0 14px;padding-left:20px}.facts li{margin:4px 0}
+.life{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:6px}
+.life div{border:2px dashed var(--line);border-radius:12px;padding:10px 12px;font-size:15px}
+.life b{display:block;font-size:15px}
+.note{background:var(--soft);border-left:5px solid var(--y);padding:12px 16px;border-radius:8px;margin:14px 0 0}
+@media(max-width:860px){.sensor{grid-template-columns:1fr}.sensor:nth-of-type(even) .scene{order:0}.life{grid-template-columns:1fr}}
+/* анімації моделей */
+.bump{animation:bump 4s ease-in-out infinite}@keyframes bump{0%,10%{transform:translateX(0)}45%,55%{transform:translateX(178px)}90%,100%{transform:translateX(0)}}
+.hit{animation:hit 4s infinite}@keyframes hit{0%,42%,60%,100%{opacity:0}46%,56%{opacity:1}}
+.spin{transform-box:fill-box;transform-origin:center;animation:spin .6s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.cdrive{animation:cdrive 8s steps(1) infinite}@keyframes cdrive{0%{transform:translateX(0)}25%{transform:translateX(84px)}50%{transform:translateX(168px)}75%{transform:translateX(252px)}}
+.cread{animation:cread 8s steps(1) infinite}@keyframes cread{0%{fill:#d8101b}25%{fill:#1f9d55}50%{fill:#1e6fd9}75%{fill:#ffcf00}}
+.box{animation:box 5s ease-in-out infinite}@keyframes box{0%,100%{transform:translateX(0)}50%{transform:translateX(-150px)}}
+.wave{transform-box:fill-box;transform-origin:left center;animation:wave 1.5s linear infinite;opacity:0}
+.wave:nth-child(2){animation-delay:.5s}.wave:nth-child(3){animation-delay:1s}
+@keyframes wave{0%{transform:scale(.3);opacity:1}100%{transform:scale(2.2);opacity:0}}
+.turn{transform-box:fill-box;transform-origin:center;animation:turn 5s ease-in-out infinite}@keyframes turn{0%,15%{transform:rotate(0)}45%,60%{transform:rotate(90deg)}90%,100%{transform:rotate(0)}}
+.needle{transform-origin:330px 120px;animation:needle 5s ease-in-out infinite}@keyframes needle{0%,15%{transform:rotate(0)}45%,60%{transform:rotate(90deg)}90%,100%{transform:rotate(0)}}
+.beacon{animation:beacon 6s ease-in-out infinite}@keyframes beacon{0%,100%{transform:translateY(-60px)}50%{transform:translateY(60px)}}
+.follow{transform-box:fill-box;transform-origin:center;animation:follow 6s ease-in-out infinite}@keyframes follow{0%,100%{transform:rotate(-20deg)}50%{transform:rotate(20deg)}}
+.ir{animation:ir .9s linear infinite}@keyframes ir{0%{opacity:1;stroke-dashoffset:0}100%{opacity:.2;stroke-dashoffset:-40}}
+</style>
+<section class="band" id="sensors">
+ <div class="wrap">
+  <h2>П'ять датчиків — п'ять «відчуттів» робота</h2>
+  <p class="lead">Датчик перетворює явище зі світу (натискання, світло, звук, поворот, інфрачервоний сигнал) на число, з яким працює програма. Для кожного датчика — анімація з окремою моделлю робота, головні характеристики та приклади з життя.</p>
+
+  <!-- ДОТИК -->
+  <article class="sensor">
+   <figure class="scene" style="margin:0">
+    <svg viewBox="0 0 400 210" role="img" aria-label="Робот-бампер під'їжджає до стіни і натискає датчик дотику">
+     <rect x="0" y="170" width="400" height="40" fill="#cdb88a"/>
+     <rect x="345" y="40" width="26" height="130" fill="#8a5a3c"/><rect x="345" y="40" width="26" height="130" fill="#ffcf00" class="hit"/>
+     <text x="300" y="34" font-size="15" font-family="Rubik" fill="#d8101b" class="hit">НАТИСНУТО! 1</text>
+     <g class="bump">
+      <rect x="40" y="100" width="110" height="50" rx="8" fill="#f2f3f5" stroke="#262930" stroke-width="3"/>
+      <rect x="62" y="110" width="50" height="30" rx="4" fill="#b9c7a7" stroke="#262930" stroke-width="2"/>
+      <rect x="150" y="112" width="18" height="26" rx="3" fill="#f2f3f5" stroke="#262930" stroke-width="3"/>
+      <rect x="166" y="118" width="12" height="14" rx="2" fill="#d8101b"/>
+      <g class="spin"><circle cx="65" cy="158" r="17" fill="#262930"/><rect x="62" y="143" width="6" height="30" fill="#777"/></g>
+      <g class="spin"><circle cx="128" cy="158" r="17" fill="#262930"/><rect x="125" y="143" width="6" height="30" fill="#777"/></g>
+     </g>
+    </svg>
+    <figcaption>Модель «Бампер-бот»: їде вперед, поки не вдариться датчиком у стіну, тоді повертається назад.</figcaption>
+   </figure>
+   <div>
+    <span class="tag">Порт за замовчуванням: 1</span>
+    <h3>Датчик дотику (Touch Sensor)</h3>
+    <p>Найпростіший датчик — аналогова кнопка з червоним наконечником, у який можна вставити вісь LEGO. Він розпізнає три стани:</p>
+    <ul class="facts">
+     <li><b>Натиснуто</b> — значення 1;</li>
+     <li><b>Відпущено</b> — значення 0;</li>
+     <li><b>Клацання (bumped)</b> — натиснули й одразу відпустили; зручно для підрахунку натискань.</li>
+    </ul>
+    <h3>Де це в житті</h3>
+    <div class="life">
+     <div><b>Кнопка ліфта</b>Натискання — сигнал «викликати кабіну на мій поверх».</div>
+     <div><b>Робот-пилосос</b>Передній бампер натискає кнопку при зіткненні — робот розвертається.</div>
+     <div><b>Кінцевий вимикач</b>У воротах і 3D-принтерах зупиняє рух у крайньому положенні.</div>
+    </div>
+   </div>
+  </article>
+
+  <!-- КОЛІР -->
+  <article class="sensor">
+   <figure class="scene" style="margin:0">
+    <svg viewBox="0 0 400 210" role="img" aria-label="Робот-сортувальник їде над кольоровими плитками і розпізнає колір">
+     <rect x="0" y="160" width="400" height="50" fill="#9aa1ad"/>
+     <rect x="20" y="160" width="74" height="14" fill="#d8101b"/><rect x="104" y="160" width="74" height="14" fill="#1f9d55"/><rect x="188" y="160" width="74" height="14" fill="#1e6fd9"/><rect x="272" y="160" width="74" height="14" fill="#ffcf00"/>
+     <g class="cdrive">
+      <rect x="22" y="70" width="70" height="56" rx="8" fill="#f2f3f5" stroke="#262930" stroke-width="3"/>
+      <rect x="32" y="80" width="50" height="34" rx="3" fill="#b9c7a7" stroke="#262930" stroke-width="2"/>
+      <rect x="32" y="80" width="50" height="34" rx="3" class="cread" opacity=".85"/>
+      <rect x="48" y="126" width="18" height="18" rx="3" fill="#262930"/>
+      <polygon points="50,144 64,144 72,160 42,160" fill="#ff4040" opacity=".45"/>
+      <circle cx="28" cy="134" r="10" fill="#262930"/><circle cx="86" cy="134" r="10" fill="#262930"/>
+     </g>
+    </svg>
+    <figcaption>Модель «Сортувальник»: проїжджає над плитками, а на екрані з'являється розпізнаний колір.</figcaption>
+   </figure>
+   <div>
+    <span class="tag">Порт за замовчуванням: 3</span>
+    <h3>Датчик кольору (Color Sensor)</h3>
+    <p>Має світлодіод і фотоприймач, зчитує дані до 1000 разів за секунду. Три режими:</p>
+    <ul class="facts">
+     <li><b>Колір</b> — розпізнає 7 кольорів: чорний, синій, зелений, жовтий, червоний, білий, коричневий (+ «немає кольору»);</li>
+     <li><b>Відбите світло</b> — світить червоним і повертає яскравість від 0 (темно) до 100 (світло); основа для руху по лінії;</li>
+     <li><b>Зовнішнє освітлення</b> — вимірює освітленість приміщення від 0 до 100.</li>
+    </ul>
+    <p>Тримайте датчик близько до поверхні (приблизно 1 см) і перпендикулярно до неї.</p>
+    <h3>Де це в житті</h3>
+    <div class="life">
+     <div><b>Сортування</b>Лінії на заводах відбирають фрукти чи пластик за кольором.</div>
+     <div><b>Яскравість екрана</b>Смартфон вимірює освітлення і сам робить екран тьмянішим або яскравішим.</div>
+     <div><b>Роботи на складах</b>Їздять уздовж кольорової лінії на підлозі, як робот по чорній смузі.</div>
+    </div>
+   </div>
+  </article>
+
+  <!-- УЛЬТРАЗВУК -->
+  <article class="sensor">
+   <figure class="scene" style="margin:0">
+    <svg viewBox="0 0 400 210" role="img" aria-label="Робот-охоронець надсилає ультразвукові хвилі до коробки, що наближається">
+     <rect x="0" y="170" width="400" height="40" fill="#cdb88a"/>
+     <rect x="20" y="100" width="80" height="70" rx="10" fill="#f2f3f5" stroke="#262930" stroke-width="3"/>
+     <rect x="96" y="108" width="34" height="50" rx="10" fill="#f2f3f5" stroke="#262930" stroke-width="3"/>
+     <circle cx="113" cy="121" r="9" fill="#262930"/><circle cx="113" cy="145" r="9" fill="#262930"/>
+     <circle cx="113" cy="121" r="4" fill="#ff3b3b"/><circle cx="113" cy="145" r="4" fill="#ff3b3b"/>
+     <g fill="none" stroke="#1e6fd9" stroke-width="3"><path class="wave" d="M135 113 Q155 133 135 153"/><path class="wave" d="M135 113 Q155 133 135 153"/><path class="wave" d="M135 113 Q155 133 135 153"/></g>
+     <g class="box"><rect x="320" y="110" width="60" height="60" rx="4" fill="#d8101b"/><rect x="345" y="110" width="10" height="60" fill="#ffcf00"/><rect x="320" y="133" width="60" height="10" fill="#ffcf00"/></g>
+    </svg>
+    <figcaption>Модель «Охоронець»: «бачить» відстань до предмета ультразвуковою луною.</figcaption>
+   </figure>
+   <div>
+    <span class="tag">Порт за замовчуванням: 4</span>
+    <h3>Ультразвуковий датчик (Ultrasonic Sensor)</h3>
+    <p>Працює як кажан: одне «око» випромінює нечутний для людини звук, друге ловить луну. За часом повернення звуку датчик обчислює відстань: <b>відстань = швидкість звуку × час ÷ 2</b>.</p>
+    <ul class="facts">
+     <li>Діапазон вимірювання: <b>3–250 см</b>, точність близько ±1 см;</li>
+     <li>Результат у сантиметрах або дюймах;</li>
+     <li>Підсвітка «очей»: світиться — вимірює відстань, блимає — режим «слухання» (виявляє інші ультразвукові датчики).</li>
+    </ul>
+    <p>М'які предмети (тканина, поролон) і поверхні під кутом відбивають звук гірше.</p>
+    <h3>Де це в житті</h3>
+    <div class="life">
+     <div><b>Паркувальний радар</b>Авто пищить частіше, коли наближається до перешкоди.</div>
+     <div><b>Ехолот</b>Рибалки й моряки вимірюють глибину і шукають рибу.</div>
+     <div><b>Рівень води</b>Датчик над резервуаром показує, скільки в ньому рідини.</div>
+    </div>
+   </div>
+  </article>
+
+  <!-- ГІРОСКОП -->
+  <article class="sensor">
+   <figure class="scene" style="margin:0">
+    <svg viewBox="0 0 400 210" role="img" aria-label="Вигляд згори: робот повертається на 90 градусів, стрілка гіроскопа показує кут">
+     <rect width="400" height="210" fill="#e9e3d0" opacity=".4"/>
+     <g class="turn"><rect x="70" y="60" width="90" height="100" rx="12" fill="#f2f3f5" stroke="#262930" stroke-width="3"/><rect x="58" y="78" width="14" height="40" rx="4" fill="#262930"/><rect x="158" y="78" width="14" height="40" rx="4" fill="#262930"/><rect x="98" y="50" width="34" height="14" rx="4" fill="#d8101b"/><circle cx="115" cy="120" r="14" fill="#ffcf00" stroke="#262930" stroke-width="2"/></g>
+     <circle cx="330" cy="120" r="56" fill="#fff" stroke="#262930" stroke-width="3"/>
+     <path d="M330 64 A56 56 0 0 1 386 120" fill="none" stroke="#1f9d55" stroke-width="8"/>
+     <text x="330" y="58" font-size="13" text-anchor="middle" font-family="Rubik" fill="#262930">0°</text>
+     <text x="390" y="140" font-size="13" font-family="Rubik" fill="#262930" text-anchor="end">90°</text>
+     <line class="needle" x1="330" y1="120" x2="330" y2="74" stroke="#d8101b" stroke-width="5" stroke-linecap="round"/>
+     <circle cx="330" cy="120" r="6" fill="#262930"/>
+    </svg>
+    <figcaption>Модель «Танцюрист» (вигляд згори): точний поворот на 90°, а шкала гіроскопа показує кут.</figcaption>
+   </figure>
+   <div>
+    <span class="tag">Порт за замовчуванням: 2</span>
+    <h3>Гіроскопічний датчик (Gyro Sensor)</h3>
+    <p>Вимірює обертання робота навколо однієї осі (її позначено стрілками на корпусі). Режими:</p>
+    <ul class="facts">
+     <li><b>Кут</b> — на скільки градусів повернувся робот, точність ±3°;</li>
+     <li><b>Швидкість</b> — як швидко він обертається, до 440 градусів за секунду.</li>
+    </ul>
+    <p>Під час підключення та запуску програми робот має стояти нерухомо, інакше показники «попливуть» (дрейф). Перед поворотом корисно скидати кут до нуля.</p>
+    <h3>Де це в житті</h3>
+    <div class="life">
+     <div><b>Смартфон</b>Розуміє, як ви його повернули, і керує іграми нахилом.</div>
+     <div><b>Дрони</b>Гіроскопи утримують коптер рівно в повітрі навіть під вітром.</div>
+     <div><b>Гіроскутер</b>Сам балансує, щоб райдер не впав уперед чи назад.</div>
+    </div>
+   </div>
+  </article>
+
+  <!-- ІНФРАЧЕРВОНИЙ -->
+  <article class="sensor">
+   <figure class="scene" style="margin:0">
+    <svg viewBox="0 0 400 210" role="img" aria-label="Вигляд згори: робот повертається слідом за інфрачервоним маяком">
+     <rect width="400" height="210" fill="#2a2d36" opacity=".08"/>
+     <g class="beacon"><rect x="30" y="85" width="44" height="40" rx="8" fill="#f2f3f5" stroke="#262930" stroke-width="3"/><rect x="40" y="92" width="24" height="10" rx="3" fill="#d8101b"/><circle cx="52" cy="114" r="5" fill="#1e6fd9"/>
+      <line x1="80" y1="105" x2="235" y2="105" stroke="#d8101b" stroke-width="3" stroke-dasharray="8 12" class="ir"/></g>
+     <g class="follow"><rect x="250" y="70" width="100" height="70" rx="12" fill="#f2f3f5" stroke="#262930" stroke-width="3"/><rect x="232" y="85" width="22" height="40" rx="10" fill="#262930"/><rect x="268" y="58" width="60" height="14" rx="4" fill="#262930"/><rect x="268" y="138" width="60" height="14" rx="4" fill="#262930"/></g>
+    </svg>
+    <figcaption>Модель «Цуценя»: повертає «голову» за маяком-пультом, куди б його не перенесли.</figcaption>
+   </figure>
+   <div>
+    <span class="tag">Порт за замовчуванням: 4</span>
+    <h3>Інфрачервоний датчик (IR Sensor) і маяк</h3>
+    <p>Працює з невидимим інфрачервоним світлом. У парі з ним використовують ІЧ-маяк (пульт). Режими:</p>
+    <ul class="facts">
+     <li><b>Наближення</b> — оцінює відстань до предмета числом від 0 до 100 (приблизно до 70 см);</li>
+     <li><b>Маяк</b> — визначає напрямок на маяк (від −25 до 25) і відстань до нього (до 2 м);</li>
+     <li><b>Дистанційне керування</b> — приймає натискання кнопок пульта на одному з 4 каналів.</li>
+    </ul>
+    <p>Входить до домашнього набору EV3 (31313). Яскраве сонце заважає датчику.</p>
+    <h3>Де це в житті</h3>
+    <div class="life">
+     <div><b>Пульт телевізора</b>Кнопки надсилають ІЧ-сигнали, як маяк EV3.</div>
+     <div><b>Безконтактний кран</b>Вода тече, коли руки близько до ІЧ-датчика.</div>
+     <div><b>Сигналізація</b>ІЧ-датчики руху помічають людину в кімнаті й вмикають світло чи тривогу.</div>
+    </div>
+   </div>
+  </article>
+
+  <p class="note"><b>Пам'ятай:</b> у великому й середньому моторах EV3 також є вбудований датчик обертання. Він рахує оберти з точністю до 1 градуса, тому мотор «знає», на скільки повернулося колесо.</p>
+ </div>
+</section>
+
+<style>
+.connect{background:var(--dk);color:#f2f0ea}
+.connect .lead{color:#c3c7cf}
+.cgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,44px);align-items:start}
+.connect svg{width:100%;height:auto;display:block;background:#31353e;border-radius:18px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{counter-increment:s;position:relative;padding:0 0 16px 52px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:-2px;width:36px;height:36px;border-radius:10px;background:var(--y);color:#17191e;font:800 17px/36px Unbounded,sans-serif;text-align:center}
+.ports{width:100%;border-collapse:collapse;margin-top:18px;font-size:15px}
+.ports th,.ports td{border-bottom:1px solid #454b57;padding:8px 6px;text-align:left}
+.ports th{color:var(--y);font-weight:500}
+@media(max-width:860px){.cgrid{grid-template-columns:1fr}}
+</style>
+<section class="band connect" id="connect">
+ <div class="wrap">
+  <h2>Як підключити датчики</h2>
+  <p class="lead">Блок EV3 — це «мозок» робота. Унизу в нього 4 вхідні порти для датчиків (1, 2, 3, 4), угорі — 4 вихідні порти для моторів (A, B, C, D). Датчики та мотори з'єднують однаковими плоскими кабелями EV3.</p>
+  <div class="cgrid">
+   <svg viewBox="0 0 420 380" role="img" aria-label="Схема портів блока EV3: угорі A-D для моторів, унизу 1-4 для датчиків">
+    <rect x="110" y="70" width="200" height="240" rx="20" fill="#e9ebef"/>
+    <rect x="135" y="100" width="150" height="90" rx="6" fill="#262930"/><rect x="143" y="108" width="134" height="74" rx="3" fill="#b9c7a7"/>
+    <text x="210" y="150" text-anchor="middle" font-family="'Press Start 2P',monospace" font-size="9" fill="#262930">Port View</text>
+    <rect x="175" y="215" width="70" height="56" rx="10" fill="#262930"/><rect x="190" y="230" width="40" height="26" rx="5" fill="#2ecc71" class="led"/>
+    <g font-family="Rubik" font-weight="700" font-size="15" text-anchor="middle">
+     <g fill="#1e6fd9"><rect x="126" y="52" width="34" height="22" rx="3"/><rect x="170" y="52" width="34" height="22" rx="3"/><rect x="214" y="52" width="34" height="22" rx="3"/><rect x="258" y="52" width="34" height="22" rx="3"/></g>
+     <g fill="#fff"><text x="143" y="68">A</text><text x="187" y="68">B</text><text x="231" y="68">C</text><text x="275" y="68">D</text></g>
+     <g fill="#ffcf00"><rect x="126" y="306" width="34" height="22" rx="3"/><rect x="170" y="306" width="34" height="22" rx="3"/><rect x="214" y="306" width="34" height="22" rx="3"/><rect x="258" y="306" width="34" height="22" rx="3"/></g>
+     <g fill="#17191e"><text x="143" y="322">1</text><text x="187" y="322">2</text><text x="231" y="322">3</text><text x="275" y="322">4</text></g>
+    </g>
+    <text x="210" y="32" text-anchor="middle" font-family="Rubik" font-size="15" fill="#f2f0ea">Мотори → порти A–D</text>
+    <text x="210" y="362" text-anchor="middle" font-family="Rubik" font-size="15" fill="#f2f0ea">Датчики → порти 1–4</text>
+    <g fill="none" stroke="#ffcf00" stroke-width="5" stroke-linecap="round" class="pulse"><path d="M143 330 C143 360 60 350 40 300"/><path d="M275 330 C275 360 360 350 380 300"/></g>
+    <rect x="12" y="250" width="56" height="44" rx="8" fill="#f2f3f5"/><rect x="58" y="260" width="16" height="22" rx="3" fill="#d8101b"/>
+    <rect x="352" y="250" width="60" height="44" rx="10" fill="#f2f3f5"/><circle cx="369" cy="272" r="10" fill="#262930"/><circle cx="395" cy="272" r="10" fill="#262930"/>
+   </svg>
+   <div>
+    <ol class="steps">
+     <li><b>Візьміть кабель EV3</b> (25, 35 або 50 см). Обидва кінці однакові, з пластиковим фіксатором.</li>
+     <li><b>Вставте один кінець у датчик</b>, а другий — у порт 1, 2, 3 або 4 на нижньому торці блока, до клацання. Мотори вставляйте у верхні порти A–D.</li>
+     <li><b>Увімкніть блок</b> центральною кнопкою. EV3 сам розпізнає тип датчика (автоідентифікація), налаштовувати нічого не треба.</li>
+     <li><b>Перевірте датчик</b>: на блоці відкрийте вкладку «Програми блока» → <i>Port View</i>. Ви побачите показники кожного порту в реальному часі.</li>
+     <li><b>У програмі вкажіть той самий порт</b>, до якого підключено датчик. Якщо порт не збігається, програма не отримає даних.</li>
+     <li><b>Гіроскоп</b> підключайте, коли робот стоїть нерухомо. Якщо значення «пливуть», від'єднайте й знову під'єднайте кабель.</li>
+    </ol>
+    <table class="ports">
+     <thead><tr><th>Датчик</th><th>Звичний порт</th></tr></thead>
+     <tbody><tr><td>Дотику</td><td>1</td></tr><tr><td>Гіроскопічний</td><td>2</td></tr><tr><td>Кольору</td><td>3</td></tr><tr><td>Ультразвуковий / інфрачервоний</td><td>4</td></tr></tbody>
+    </table>
+   </div>
+  </div>
+ </div>
+</section>
+
+<style>
+.task{background:linear-gradient(180deg,light-dark(#eaf2ff,#121a2b),var(--bg))}
+.mission{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:26px}
+.mission div{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 18px}
+.sim{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:22px;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:clamp(16px,2.5vw,28px)}
+.brick{background:linear-gradient(#f4f5f7,#c9cdd4);border:4px solid #262930;border-radius:26px;padding:22px 22px 26px;max-width:360px;margin:0 auto;width:100%}
+.lcd{background:#b9c7a7;border:8px solid #262930;border-radius:8px;aspect-ratio:178/128;font-family:'Press Start 2P',monospace;color:#1e2418;padding:10px;display:flex;flex-direction:column;justify-content:space-between;font-size:clamp(8px,2.3vw,11px);line-height:1.6;overflow:hidden;position:relative}
+.lcd .msg{text-align:center;font-size:clamp(9px,2.6vw,12px)}
+.lcd .snow{position:absolute;inset:0;pointer-events:none}
+.lcd .snow i{position:absolute;top:-10px;font-style:normal;animation:fall 3s linear infinite}
+@keyframes fall{to{transform:translateY(160px)}}
+.bled{height:26px;width:90px;margin:18px auto 0;border-radius:8px;background:#262930;padding:5px}
+.bled span{display:block;height:100%;border-radius:5px;background:#2ecc71;transition:background .2s}
+.bled.alarm span{animation:alarm .4s steps(1) infinite}@keyframes alarm{0%{background:#ff2a2a}50%{background:#ff9800}}
+.ctrl h3{font-size:17px}
+.touchbtn{display:flex;align-items:center;gap:14px;width:100%;min-height:72px;border:3px solid #262930;border-radius:16px;background:#f4f5f7;color:#17191e;padding:10px 16px;text-align:left;font-weight:500;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.touchbtn .cap{width:46px;height:46px;border-radius:10px;background:var(--r);flex:none;transition:transform .1s;box-shadow:0 5px 0 #8c0a12}
+.touchbtn.on .cap{transform:translateY(5px);box-shadow:none}
+.dist{margin-top:22px}
+.track{position:relative;height:92px;background:var(--soft);border-radius:14px;overflow:hidden;margin:10px 0}
+.us{position:absolute;left:10px;top:20px;width:52px;height:52px;border-radius:12px;background:#f4f5f7;border:3px solid #262930;display:flex;flex-direction:column;justify-content:space-around;align-items:center}
+.us i{width:16px;height:16px;border-radius:50%;background:#262930;box-shadow:inset 0 0 0 4px #5b6270}
+.gift{position:absolute;top:18px;width:56px;height:56px;border-radius:6px;background:var(--r);transition:left .08s}
+.gift::before,.gift::after{content:"";position:absolute;background:var(--y)}.gift::before{left:23px;top:0;width:10px;height:100%}.gift::after{top:23px;left:0;height:10px;width:100%}
+.zone{position:absolute;left:66px;top:0;bottom:0;background:repeating-linear-gradient(45deg,rgba(216,16,27,.18) 0 8px,transparent 8px 16px)}
+input[type=range]{width:100%;height:44px;accent-color:var(--r)}
+.readout{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.readout b{font:800 clamp(28px,4vw,40px)/1 Unbounded,sans-serif;white-space:nowrap}
+.state{font-weight:700;padding:4px 12px;border-radius:999px;background:var(--line)}
+.state.alarm{background:var(--r);color:#fff}
+.small{font-size:14px;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--ink);background:transparent;color:var(--ink);font-weight:500}
+.btn.main{background:var(--dk);color:var(--y);border-color:var(--dk)}
+@media(max-width:860px){.sim,.mission{grid-template-columns:1fr}}
+</style>
+<section class="band task" id="task">
+ <div class="wrap">
+  <h2>Завдання: «Робот Святого Миколая»</h2>
+  <p class="lead">Підключи датчик дотику до порту 1, ультразвуковий датчик — до порту 4 і склади програму. Спочатку випробуй її в симуляторі нижче: натисни червону кнопку або наблизь подарунок до датчика.</p>
+  <div class="mission">
+   <div><b>Умова 1. Датчик дотику.</b> Коли кнопку натиснуто, на дисплеї блока з'являється привітання «З Днем Святого Миколая!».</div>
+   <div><b>Умова 2. Ультразвуковий датчик.</b> Якщо предмет ближче ніж 10 см, вмикається звук сирени. Коли предмет віддалиться, сирена вимикається.</div>
+  </div>
+  <div class="sim">
+   <div>
+    <div class="brick">
+     <div class="lcd" id="lcd" aria-live="polite">
+      <div>EV3 · 1:дотик 4:УЗ</div>
+      <div class="msg" id="lcdMsg">Натисни кнопку…</div>
+      <div id="lcdDist">Відстань: 50 см</div>
+      <div class="snow" id="snow"></div>
+     </div>
+     <div class="bled" id="bled"><span></span></div>
+    </div>
+   </div>
+   <div class="ctrl">
+    <h3>Порт 1 — датчик дотику</h3>
+    <button class="touchbtn" id="touch" aria-pressed="false"><span class="cap"></span><span>Натисни датчик дотику<br><span class="small" id="tState">Стан: відпущено (0)</span></span></button>
+    <div class="dist">
+     <h3>Порт 4 — ультразвуковий датчик</h3>
+     <div class="track" id="track" aria-hidden="true"><div class="zone" id="zone"></div><div class="us"><i></i><i></i></div><div class="gift" id="gift"></div></div>
+     <label for="range" class="small">Перетягни повзунок, щоб наблизити або віддалити подарунок</label>
+     <input type="range" id="range" min="3" max="100" value="50">
+     <div class="readout"><b id="dval">50 см</b><span class="state" id="sState">Тихо</span></div>
+     <div class="row"><button class="btn" id="mute" aria-pressed="false">Вимкнути звук</button><button class="btn" id="reset">Скинути екран</button></div>
+     <p class="small">Звук сирени грає з динаміків вашого пристрою. Вмикається після першого дотику до сторінки.</p>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<style>
+.prog{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;margin-top:26px}
+.prog>div{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px}
+.blocks{display:flex;flex-direction:column;gap:8px;font-size:15px}
+.blk{border-radius:10px;padding:9px 12px;color:#fff;font-weight:500}
+.blk.in{margin-left:22px}.blk.in2{margin-left:44px}
+.c-start{background:#1f9d55}.c-flow{background:#e07b00}.c-act{background:#1f9d55}.c-snd{background:#14857a}.c-wait{background:#c46a00}
+pre{background:#1b1d22;color:#e8e6df;border-radius:12px;padding:14px;font-size:13.5px;line-height:1.5;margin:10px 0 0}
+.copy{float:right}
+@media(max-width:860px){.prog{grid-template-columns:1fr}}
+</style>
+<section class="band" style="padding-top:0">
+ <div class="wrap">
+  <h2>Програма для справжнього робота</h2>
+  <div class="prog">
+   <div>
+    <h3>Блоки EV3 (LEGO Mindstorms EV3 / Classroom)</h3>
+    <div class="blocks">
+     <div class="blk c-start">▶ Початок</div>
+     <div class="blk c-flow">Цикл — нескінченно</div>
+     <div class="blk c-flow in">Перемикач: датчик дотику · порт 1 · стан «Натиснуто»</div>
+     <div class="blk c-act in2">✔ Так → Екран: текст «З Днем Святого Миколая!», очистити екран</div>
+     <div class="blk c-flow in">Перемикач: ультразвуковий датчик · порт 4 · порівняти «&lt; 10 см»</div>
+     <div class="blk c-snd in2">✔ Так → Звук: тон 700 Гц 0,2 с, потім тон 1200 Гц 0,2 с</div>
+     <div class="blk c-snd in2">✘ Ні → Звук: зупинити</div>
+    </div>
+    <p class="small">Обидва перемикачі стоять усередині одного циклу, тому робот постійно перевіряє обидва датчики.</p>
+   </div>
+   <div>
+    <button class="btn copy" id="copy">Копіювати</button>
+    <h3>Python (Pybricks / EV3 MicroPython)</h3>
+<pre id="code">#!/usr/bin/env pybricks-micropython
+from pybricks.hubs import EV3Brick
+from pybricks.ev3devices import TouchSensor, UltrasonicSensor
+from pybricks.parameters import Port
+from pybricks.tools import wait
+
+ev3 = EV3Brick()
+touch = TouchSensor(Port.S1)        # датчик дотику — порт 1
+sonar = UltrasonicSensor(Port.S4)   # ультразвук — порт 4
+
+while True:
+    if touch.pressed():
+        ev3.screen.clear()
+        ev3.screen.draw_text(10, 50, "З Днем Святого")
+        ev3.screen.draw_text(10, 70, "Миколая!")
+    if sonar.distance() &lt; 100:       # мм! 100 мм = 10 см
+        ev3.speaker.beep(700, 200)  # сирена: низький тон
+        ev3.speaker.beep(1200, 200) # і високий тон
+    wait(20)</pre>
+    <p class="small">Pybricks повертає відстань у міліметрах, тому 10 см — це 100. Якщо шрифт блока не показує українські літери, напишіть привітання латиницею або виведіть заздалегідь намальовану картинку.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<style>
+.practice{background:var(--soft)}
+.ex{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:clamp(16px,2.5vw,26px);margin-bottom:20px}
+.q{margin:0 0 18px}.q p{margin:0 0 8px;font-weight:500}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{min-height:44px;padding:8px 14px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.opt.ok{background:#1f9d55;color:#fff;border-color:#1f9d55}.opt.bad{background:var(--r);color:#fff;border-color:var(--r)}
+.fb{font-size:14px;margin-top:6px;color:var(--mut);min-height:1.2em}
+.match{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 32px;gap:8px 12px;align-items:center}
+select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 10px;width:100%}
+.mk{font-weight:800;text-align:center}
+.score{font:800 22px Unbounded,sans-serif}
+@media(max-width:600px){.match{grid-template-columns:minmax(0,1fr) 28px}.match select{grid-column:1}}
+</style>
+<section class="band practice" id="practice">
+ <div class="wrap">
+  <h2>Вправи на повторення</h2>
+  <p class="lead">Три коротких вправи. Відповідь перевіряється одразу, а внизу — твій загальний результат.</p>
+
+  <div class="ex"><h3>1. Тест: обери правильну відповідь</h3><div id="quiz"></div></div>
+
+  <div class="ex"><h3>2. Знайди пару: приклад із життя → датчик</h3><div class="match" id="match"></div>
+   <div class="row"><button class="btn main" id="checkM">Перевірити</button></div><div class="fb" id="mfb"></div></div>
+
+  <div class="ex"><h3>3. Правда чи ні?</h3><div id="tf"></div></div>
+
+  <div class="ex" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+   <div><div class="small">Твій результат</div><div class="score" id="score">0 / 0</div></div>
+   <button class="btn" id="again">Пройти ще раз</button>
+  </div>
+ </div>
+</section>
+
+<style>
+footer{background:var(--dk);color:#c3c7cf;font-size:14px}
+footer b{color:var(--y)}
+</style>
+<footer class="band"><div class="wrap"><b>Датчики LEGO Mindstorms EV3</b> · навчальна сторінка для уроку робототехніки. LEGO і Mindstorms — торговельні марки LEGO Group.</div></footer>
+
+<script>
+{
+/* ---------- Симулятор ---------- */
+const $=id=>document.getElementById(id);
+const lcdMsg=$('lcdMsg'),lcdDist=$('lcdDist'),snow=$('snow'),bled=$('bled'),touch=$('touch'),tState=$('tState');
+const range=$('range'),gift=$('gift'),track=$('track'),zone=$('zone'),dval=$('dval'),sState=$('sState');
+let ac=null,osc=null,gain=null,sirenTimer=null,muted=false,greetTimer=null;
+const ensureAudio=()=>{try{if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(C)ac=new C()}if(ac&&ac.state==='suspended')ac.resume()}catch(e){}};
+document.addEventListener('pointerdown',ensureAudio,{once:false});
+const startSiren=()=>{
+  if(osc||muted||!ac)return;
+  try{
+    osc=ac.createOscillator();gain=ac.createGain();osc.type='square';
+    gain.gain.value=0.0001;gain.gain.setTargetAtTime(0.07,ac.currentTime,0.03);
+    osc.connect(gain).connect(ac.destination);osc.frequency.value=700;osc.start();
+    let hi=false;sirenTimer=setInterval(()=>{hi=!hi;if(osc)osc.frequency.setTargetAtTime(hi?1200:700,ac.currentTime,0.05)},380);
+  }catch(e){osc=null}
+};
+const stopSiren=()=>{
+  clearInterval(sirenTimer);sirenTimer=null;
+  if(osc){const o=osc,g=gain;try{g.gain.setTargetAtTime(0.0001,ac.currentTime,0.03);o.stop(ac.currentTime+0.15)}catch(e){}}
+  osc=null;gain=null;
+};
+const MAX=100,MIN=3;
+const place=()=>{
+  const W=track.clientWidth,startX=70,endX=W-66;
+  const d=+range.value;
+  const x=startX+(endX-startX)*(d-MIN)/(MAX-MIN);
+  gift.style.left=x+'px';
+  zone.style.width=Math.max(0,(endX-startX)*(10-MIN)/(MAX-MIN)+4)+'px';
+};
+const update=()=>{
+  const d=+range.value;
+  dval.textContent=d+' см';lcdDist.textContent='Відстань: '+d+' см';
+  place();
+  const alarm=d<10;
+  sState.textContent=alarm?'СИРЕНА!':'Тихо';sState.classList.toggle('alarm',alarm);
+  bled.classList.toggle('alarm',alarm);
+  if(alarm){ensureAudio();startSiren()}else stopSiren();
+};
+range.addEventListener('input',update);
+const ro=new ResizeObserver(place);ro.observe(track);
+
+const greet=()=>{
+  lcdMsg.innerHTML='З Днем<br>Святого<br>Миколая!';
+  snow.innerHTML=Array.from({length:12},(_,i)=>`<i style="left:${(i*8.3)%96}%;animation-delay:${(i%5)*.55}s">*</i>`).join('');
+  clearTimeout(greetTimer);
+  greetTimer=setTimeout(()=>{lcdMsg.textContent='Натисни кнопку…';snow.innerHTML=''},6000);
+};
+const press=on=>{
+  touch.classList.toggle('on',on);touch.setAttribute('aria-pressed',on);
+  tState.textContent=on?'Стан: натиснуто (1)':'Стан: відпущено (0)';
+  if(on)greet();
+};
+touch.addEventListener('pointerdown',e=>{e.preventDefault();press(true)});
+['pointerup','pointerleave','pointercancel'].forEach(ev=>touch.addEventListener(ev,()=>{if(touch.classList.contains('on'))press(false)}));
+touch.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();press(true)}});
+touch.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')press(false)});
+$('mute').addEventListener('click',e=>{muted=!muted;e.currentTarget.textContent=muted?'Увімкнути звук':'Вимкнути звук';e.currentTarget.setAttribute('aria-pressed',muted);if(muted)stopSiren();else update()});
+$('reset').addEventListener('click',()=>{clearTimeout(greetTimer);lcdMsg.textContent='Натисни кнопку…';snow.innerHTML=''});
+update();
+
+$('copy').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText($('code').textContent);b.textContent='Скопійовано'}catch(err){b.textContent='Виділіть код вручну'}setTimeout(()=>b.textContent='Копіювати',1800)});
+
+/* ---------- Вправи ---------- */
+const quiz=[
+ {q:'Який діапазон вимірювання ультразвукового датчика EV3?',o:['0–10 см','3–250 см','1–5 м','до 70 см'],a:1},
+ {q:'До яких портів блока EV3 підключають датчики?',o:['A, B, C, D','1, 2, 3, 4','Лише до USB','До будь-яких'],a:1},
+ {q:'Скільки кольорів розпізнає датчик кольору в режимі «Колір»?',o:['3','5','7','16'],a:2},
+ {q:'Що вимірює гіроскопічний датчик?',o:['Температуру','Кут і швидкість повороту','Відстань','Освітленість'],a:1},
+ {q:'Яке значення повертає датчик дотику, коли кнопку натиснуто?',o:['0','1','10','100'],a:1},
+ {q:'Скільки каналів має ІЧ-маяк EV3?',o:['1','2','4','8'],a:2}
+];
+const pairs=[
+ {t:'Паркувальний радар у машині',a:'Ультразвуковий'},
+ {t:'Кнопка виклику ліфта',a:'Дотику'},
+ {t:'Сортування яблук за кольором',a:'Кольору'},
+ {t:'Дрон тримається рівно в повітрі',a:'Гіроскопічний'},
+ {t:'Пульт від телевізора',a:'Інфрачервоний'}
+];
+const sensors=['Дотику','Кольору','Ультразвуковий','Гіроскопічний','Інфрачервоний'];
+const tf=[
+ {q:'Мотори EV3 підключають до портів 1–4.',a:false,e:'Ні: мотори — до A–D, датчики — до 1–4.'},
+ {q:'Гіроскоп під час підключення має бути нерухомим.',a:true,e:'Так, інакше показники будуть «пливти».'},
+ {q:'Ультразвуковий датчик вимірює відстань за часом повернення луни.',a:true,e:'Так, як кажан чи ехолот.'},
+ {q:'Датчик кольору найкраще працює на відстані 50 см від поверхні.',a:false,e:'Ні, його тримають близько, приблизно на 1 см.'}
+];
+const done={};let total=quiz.length+pairs.length+tf.length;
+const score=()=>{$('score').textContent=Object.values(done).filter(Boolean).length+' / '+total};
+const renderQuiz=()=>{
+  $('quiz').innerHTML=quiz.map((x,i)=>`<div class="q"><p>${i+1}. ${x.q}</p><div class="opts">${x.o.map((o,j)=>`<button class="opt" data-q="${i}" data-j="${j}">${o}</button>`).join('')}</div><div class="fb" id="qf${i}"></div></div>`).join('');
+  $('tf').innerHTML=tf.map((x,i)=>`<div class="q"><p>${x.q}</p><div class="opts"><button class="opt" data-t="${i}" data-v="1">Правда</button><button class="opt" data-t="${i}" data-v="0">Неправда</button></div><div class="fb" id="tff${i}"></div></div>`).join('');
+  $('match').innerHTML=pairs.map((p,i)=>`<label for="m${i}">${p.t}</label><select id="m${i}"><option value="">— обери датчик —</option>${sensors.map(s=>`<option>${s}</option>`).join('')}</select><span class="mk" id="mk${i}"></span>`).join('');
+  $('mfb').textContent='';
+  for(const k in done)delete done[k];score();
+};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('.opt');if(!b)return;
+  const box=b.parentElement;if(box.dataset.done)return;box.dataset.done=1;
+  if(b.dataset.q!==undefined){
+    const i=+b.dataset.q,x=quiz[i],ok=+b.dataset.j===x.a;
+    b.classList.add(ok?'ok':'bad');if(!ok)box.children[x.a].classList.add('ok');
+    $('qf'+i).textContent=ok?'Правильно!':'Правильна відповідь: '+x.o[x.a];done['q'+i]=ok;
+  }else{
+    const i=+b.dataset.t,x=tf[i],ok=(b.dataset.v==='1')===x.a;
+    b.classList.add(ok?'ok':'bad');$('tff'+i).textContent=(ok?'Так! ':'Помилка. ')+x.e;done['t'+i]=ok;
+  }
+  score();
+});
+$('checkM').addEventListener('click',()=>{
+  let n=0;pairs.forEach((p,i)=>{const ok=$('m'+i).value===p.a;if(ok)n++;$('mk'+i).textContent=ok?'✓':'✗';$('mk'+i).style.color=ok?'#1f9d55':'#d8101b';done['m'+i]=ok});
+  $('mfb').textContent=n===pairs.length?'Чудово, усі пари правильні!':'Правильно: '+n+' з '+pairs.length+'. Виправ позначені ✗ і перевір ще раз.';
+  score();
+});
+$('again').addEventListener('click',()=>{renderQuiz();$('practice').scrollIntoView()});
+renderQuiz();
+}
+</script>
+</body>
+</html>
